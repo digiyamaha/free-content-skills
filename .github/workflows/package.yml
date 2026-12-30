@@ -1,0 +1,37 @@
+name: Package skills
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "skills/**"
+      - "scripts/package_skills.py"
+      - ".github/workflows/package.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  package:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Build zips
+        run: python3 scripts/package_skills.py
+
+      - name: Commit packages
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add dist
+          if [ -n "$(git status --porcelain dist)" ]; then
+            git commit -m "Build skill packages"
+            git push
+          fi
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: claude-skills
+          path: dist
